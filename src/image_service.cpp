@@ -438,6 +438,11 @@ int ImageService::init() {
         }
 
         LOG_INFO("create registryfs with cafile:`, version:`", cafile, global_conf.registryFsVersion());
+        auto p2p = global_conf.p2pConfig();
+        if (p2p.enable() && p2p.useRegistryUrl() &&
+            (global_conf.registryFsVersion() != "v2" || p2p.address().empty())) {
+            LOG_ERROR_RETURN(EINVAL, -1, "p2pConfig.useRegistryUrl requires RegistryFS v2 and an accelerator address");
+        }
         auto registryfs_creator = new_registryfs_v1;
         if (global_conf.registryFsVersion() == "v2")
             registryfs_creator = new_registryfs_v2;
@@ -558,8 +563,8 @@ int ImageService::init() {
 
 bool ImageService::enable_acceleration() {
     auto conf = global_conf.p2pConfig();
-    if (conf.enable() && check_accelerate_url(conf.address())) {
-        ((RegistryFS*)global_fs.underlay_registryfs)->setAccelerateAddress(conf.address().c_str());
+    if (conf.enable() && (conf.useRegistryUrl() || check_accelerate_url(conf.address()))) {
+        ((RegistryFS*)global_fs.underlay_registryfs)->setAccelerateAddress(conf.address().c_str(), conf.useRegistryUrl());
         global_fs.remote_fs = global_fs.srcfs;
         return true;
     } else {

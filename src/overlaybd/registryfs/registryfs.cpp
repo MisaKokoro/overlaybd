@@ -254,7 +254,7 @@ public:
         LOG_ERROR_RETURN(0, nullptr, "Failed to get actual url ", VALUE(code), VALUE(url), VALUE(ret));
     }
 
-    virtual int setAccelerateAddress(const char* addr = "") override {
+    virtual int setAccelerateAddress(const char* addr = "", bool = false) override {
         m_accelerate = estring(addr);
         return 0;
     }

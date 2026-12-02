@@ -205,6 +205,7 @@ Default configure file `overlaybd.json` is installed to `/etc/overlaybd/`.
 | download.blockSize  | The download block size from source, in byte. `262144` is default (256 KB).                           |
 | p2pConfig.enable    | Whether p2p proxy is enabled or not.                                                                  |
 | p2pConfig.address   | The proxy for p2p download, the format is `localhost:<P2PConfig.Port>/<P2PConfig.APIKey>`, depending on dadip2p.yaml |
+| p2pConfig.useRegistryUrl | RegistryFS v2, default false. When enabled with P2P, send every range (including the first byte for file length) to `<address>/<original registry blob URL>`. The accelerator serves cached content and handles upstream authentication and redirects on a miss. Accelerator errors are returned to the reader. |
 | exporterConfig.enable         | whether or not create a server to show Prometheus metrics.                                  |
 | exporterConfig.uriPrefix      | URI prefix for export metrics.                                                              |
 | exporterConfig.port           | port for http server to show metrics.                                                       |

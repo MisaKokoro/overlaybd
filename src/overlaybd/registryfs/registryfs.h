@@ -22,7 +22,7 @@
 
 class RegistryFS : public photon::fs::IFileSystem {
 public:
-    virtual int setAccelerateAddress(const char* addr = "") = 0;
+    virtual int setAccelerateAddress(const char* addr = "", bool use_registry_url = false) = 0;
 };
 
 using PasswordCB = Delegate<std::pair<std::string, std::string>, const char *>;

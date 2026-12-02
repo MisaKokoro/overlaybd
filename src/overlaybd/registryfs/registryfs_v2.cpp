@@ -148,6 +148,19 @@ public:
 
     long get_data(const estring &url, off_t offset, size_t count, uint64_t timeout, HTTP_OP &op) {
         Timeout tmo(timeout);
+        if (m_use_registry_url) {
+            // The accelerator resolves the original blob URL, including on the
+            // first one-byte range used to discover the layer size.
+            estring target = estring().appends(m_accelerate, "/", url);
+            LOG_DEBUG("registry accelerator GET ` offset=` count=`", target, offset, count);
+            op.req.reset(Verb::GET, target);
+            op.req.headers.range(offset, offset + count - 1);
+            op.follow = 0;
+            op.retry = 0;
+            op.timeout = tmo.timeout();
+            m_client->call(&op);
+            return op.status_code;
+        }
         long ret = 0;
         UrlInfo *actual_info = m_url_info.acquire(url, [&]() -> UrlInfo * {
             return get_actual_url(url, tmo.timeout(), ret);
@@ -280,7 +293,8 @@ public:
         LOG_ERROR_RETURN(0, nullptr, "Failed to get actual url, status_code=` ", code, VALUE(url));
     }
 
-    virtual int setAccelerateAddress(const char* addr = "") override {
+    virtual int setAccelerateAddress(const char* addr = "", bool use_registry_url = false) override {
+        m_use_registry_url = use_registry_url;
         m_accelerate = estring(addr);
         return 0;
     }
@@ -318,6 +332,7 @@ public:
 protected:
     PasswordCB m_callback;
     estring m_accelerate;
+    bool m_use_registry_url = false;
     estring m_caFile;
     estring m_useragent;
     uint64_t m_timeout;
