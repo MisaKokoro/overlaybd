@@ -73,6 +73,7 @@ struct P2PConfig : public ConfigUtils::Config {
     APPCFG_PARA(enable, bool, false);
     APPCFG_PARA(address, std::string, "http://localhost:9731/accelerator");
     APPCFG_PARA(useRegistryUrl, bool, false);
+    APPCFG_PARA(keepLocalCache, bool, false);
 };
 
 struct GzipCacheConfig : public ConfigUtils::Config {
